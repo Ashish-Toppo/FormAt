@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Computed Fields</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="beginner-guide.html#computed">&larr; Back to Guide</a>
+    <hr style="border:0; border-top:1px solid var(--border); margin: 1rem 0;">
+    <a href="#how-it-works">How It Works</a>
+    <a href="#read-only">Read-Only Enforcements</a>
+    <a href="#string-concatenation">String Concatenation</a>
+</div>
+
+<div class="content">
+    <h1>Computed Fields (Deep Dive)</h1>
+    <p>Computed fields bring spreadsheet-like reactivity to FormAt. As users type in other fields, the computed field constantly recalculates its value.</p>
+
+    <h2 id="how-it-works">How It Works</h2>
+    <p>You provide a <code>computed</code> property containing a function. This function receives the entire current state of the form as a JSON object (<code>data</code>). It should return the calculated value.</p>
+    <pre><code>{
+    type: 'number',
+    name: 'total_cost',
+    label: 'Total Cost',
+    computed: function(data) {
+        // Always safeguard against undefined or non-numeric values
+        const price = parseFloat(data.price) || 0;
+        const taxRate = parseFloat(data.tax_rate) || 0;
+        
+        return (price + (price * taxRate)).toFixed(2);
+    }
+}</code></pre>
+
+    <h2 id="read-only">Read-Only Enforcements</h2>
+    <p>By design, FormAt detects the presence of the <code>computed</code> function and automatically applies the <code>readonly="true"</code> HTML attribute to the input element. This prevents users from manually overwriting mathematical calculations.</p>
+    <div class="alert">
+        Note: The computed value IS included in the final data payload when the form submits. If you want the calculation purely for UI purposes without submitting it, use an <code>HTML</code> field instead, or explicitly delete it in the <code>beforeSubmit</code> hook.
+    </div>
+
+    <h2 id="string-concatenation">String Concatenation</h2>
+    <p>Computed fields aren't just for math! They are excellent for generating compound identifiers, full names, or summary strings.</p>
+    <pre><code>{
+    type: 'text',
+    name: 'full_identifier',
+    label: 'Unique ID',
+    computed: function(data) {
+        const first = data.firstName || '';
+        const last = data.lastName || '';
+        const dept = data.department || 'GEN';
+        
+        // Example output: JD-GEN
+        return `${first.charAt(0)}${last.charAt(0)}-${dept}`.toUpperCase();
+    }
+}</code></pre>
+
+</div>
+</body>
+</html>

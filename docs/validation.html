@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Validation Details</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="beginner-guide.html#step-2">&larr; Back to Guide</a>
+    <hr style="border:0; border-top:1px solid var(--border); margin: 1rem 0;">
+    <a href="#core-rules">Core Rules</a>
+    <a href="#custom-messages">Customizing Messages</a>
+    <a href="#async">Deep Dive: Async Validation</a>
+    <a href="#custom-fns">Custom Functions</a>
+    <a href="#registering">Registering Global Rules</a>
+</div>
+
+<div class="content">
+    <h1>Validation Engine (Deep Dive)</h1>
+    <p>FormAt's validation engine is extremely robust, supporting asynchronous debounced backend checks, custom inline functions, and global rule registrations.</p>
+
+    <h2 id="core-rules">Core Validation Rules</h2>
+    <p>Rules are passed as strings (or objects) into the <code>rules: []</code> array of a field.</p>
+    <table>
+        <tr><th>Rule</th><th>Example</th><th>Description</th></tr>
+        <tr><td><code>required</code></td><td><code>'required'</code></td><td>Fails if null, undefined, empty string, or empty array. Correctly handles File objects.</td></tr>
+        <tr><td><code>email</code></td><td><code>'email'</code></td><td>Checks for a valid email structure via RegEx. If the field is empty, it passes (use <code>required</code> to enforce presence).</td></tr>
+        <tr><td><code>min:X</code></td><td><code>'min:18'</code></td><td>If value is a number, checks numeric value. If string, checks string length.</td></tr>
+        <tr><td><code>max:X</code></td><td><code>'max:100'</code></td><td>Maximum numeric value or string length.</td></tr>
+        <tr><td><code>minLength:X</code></td><td><code>'minLength:5'</code></td><td>Strictly checks string length regardless of if the value resembles a number.</td></tr>
+        <tr><td><code>maxLength:X</code></td><td><code>'maxLength:20'</code></td><td>Strictly checks string length.</td></tr>
+        <tr><td><code>regex:PATTERN</code></td><td><code>'regex:^[A-Z]+$'</code></td><td>Tests the value against the provided RegExp pattern.</td></tr>
+        <tr><td><code>fileSize:X</code></td><td><code>'fileSize:5MB'</code></td><td>For file inputs. Supports KB, MB, and GB. Validates every file in a multiple upload.</td></tr>
+        <tr><td><code>fileType:exts</code></td><td><code>'fileType:jpg,png'</code></td><td>Checks file extensions or MIME types.</td></tr>
+    </table>
+
+    <h2 id="custom-messages">Customizing Error Messages</h2>
+    <p>By default, FormAt provides built-in English messages. You can override these per-field using the <code>messages</code> property.</p>
+    <pre><code>{
+    type: 'text',
+    name: 'username',
+    rules: ['required', 'minLength:5'],
+    messages: {
+        required: 'Hey! You forgot your username!',
+        minLength: 'Your username must be at least {param} characters.'
+    }
+}</code></pre>
+    <div class="alert">Note: <code>{param}</code> is automatically replaced by the engine (e.g., '5' in minLength:5).</div>
+
+    <h2 id="async">Deep Dive: Async Validation</h2>
+    <p>Async rules allow you to query your server in real-time. The engine intelligently handles this by:</p>
+    <ul>
+        <li><strong>Debouncing:</strong> It waits until the user stops typing before firing the request.</li>
+        <li><strong>AbortControllers:</strong> If a user types quickly, it aborts pending fetch requests to prevent race conditions.</li>
+        <li><strong>Ordering:</strong> It executes basic synchronous rules first. It will <em>not</em> hit your server if a basic rule (like <code>minLength</code>) fails, saving bandwidth.</li>
+    </ul>
+    <pre><code>{
+    type: 'text',
+    name: 'promoCode',
+    rules: [
+        'required',
+        { async: '/api/validate-promo?code={value}' }
+    ]
+}</code></pre>
+    <p>Your API must return a JSON response formatted exactly like this if validation fails:</p>
+    <pre><code>{
+    "valid": false,
+    "message": "Promo code expired"
+}</code></pre>
+
+    <h2 id="custom-fns">Custom Inline Validation Functions</h2>
+    <p>If a predefined rule doesn't fit your needs, you can provide an inline custom validation function on the field configuration.</p>
+    <pre><code>{
+    type: 'text',
+    name: 'secretWord',
+    customValidation: async (value) => {
+        if (value === 'magic') return true;
+        return 'The secret word is incorrect!'; // Return the error string
+    }
+}</code></pre>
+
+    <h2 id="registering">Registering Global Rules</h2>
+    <p>For enterprise apps, you might want to register a custom rule globally so you can use it across multiple forms.</p>
+    <pre><code>import FormAt from 'format-js';
+
+FormAt.Validator.register('starts_with_a', (value, param) => {
+    if (!value) return true;
+    return String(value).toLowerCase().startsWith('a');
+}, 'This field must start with the letter A.');
+
+// Now you can use it anywhere:
+// rules: ['required', 'starts_with_a']
+</code></pre>
+
+</div>
+</body>
+</html>

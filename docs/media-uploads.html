@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Media Uploads</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="beginner-guide.html#media">&larr; Back to Guide</a>
+    <hr style="border:0; border-top:1px solid var(--border); margin: 1rem 0;">
+    <a href="#file-field">File Field</a>
+    <a href="#image-field">Image Field & Cropper</a>
+    <a href="#submission">Payload Submission</a>
+</div>
+
+<div class="content">
+    <h1>Media Uploads (Deep Dive)</h1>
+    <p>FormAt provides two distinct types for handling files: the standard <code>file</code> type for documents, and the <code>image</code> type which integrates cropping capabilities.</p>
+
+    <h2 id="file-field">The File Field</h2>
+    <p>The <code>file</code> type renders a drag-and-drop zone. It supports multiple file selections and client-side validation.</p>
+    <pre><code>{
+    type: 'file',
+    name: 'attachments',
+    label: 'Attachments',
+    multiple: true,
+    upload: {
+        maxFiles: 3,             // Limit to 3 files
+        maxSize: '10MB',         // Maximum size PER file
+        allowed: ['pdf', 'doc']  // Extension allowlist
+    }
+}</code></pre>
+    <div class="alert">
+        Using the <code>upload</code> object automatically registers the corresponding <code>fileSize</code> and <code>fileType</code> validation rules under the hood.
+    </div>
+
+    <h2 id="image-field">Image Field & Cropper.js</h2>
+    <p>The <code>image</code> type specifically handles pictures and supports client-side cropping. To use the cropping feature, you MUST include the third-party <a href="https://github.com/fengyuanchen/cropperjs">Cropper.js</a> library on your page via CDN or NPM.</p>
+    
+    <pre><code>{
+    type: 'image',
+    name: 'avatar',
+    label: 'Profile Picture',
+    upload: { maxSize: '2MB', allowed: ['jpg', 'png', 'webp'] },
+    crop: {
+        enabled: true,
+        aspectRatio: '1:1',     // Forces square crop
+        minWidth: 400,          // Minimum pixel width
+        outputType: 'image/webp' // Compress output to WebP
+    }
+}</code></pre>
+    <p>When the user drops an image, a modal appears over the form. The user manipulates the crop box, and upon saving, FormAt converts the cropped canvas directly into a new Blob/File object to be submitted.</p>
+
+    <h2 id="submission">Payload Submission (FormData)</h2>
+    <p>By default, if FormAt detects that a <code>file</code> or <code>image</code> field exists in the configuration, it automatically switches its internal submission mechanism from <code>application/json</code> to <code>multipart/form-data</code> by building a native <code>FormData</code> object. This allows seamless uploads straight to your server endpoint.</p>
+
+</div>
+</body>
+</html>

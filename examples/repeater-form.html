@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt - Repeater Fields Example</title>
+    
+    <link rel="stylesheet" href="../dist/format.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .hint { color: #6b7280; font-size: 0.9em; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Repeater Fields (Form Arrays)</h2>
+        <p class="hint">Easily create dynamic forms that accept arrays of objects, perfect for repeatable sections like Education History or Employment Records.</p>
+        <div id="form-container"></div>
+    </div>
+
+    <!-- Include the UMD script -->
+    <script src="../dist/format.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const form = FormAt.create('#form-container', {
+                mode: 'edit',
+                data: {
+                    fullname: 'John Doe',
+                    education: [
+                        { degree: 'B.Sc. Computer Science', year: '2019', marks: '85%' }
+                        // Adding one predefined row for the example
+                    ]
+                },
+                fields: [
+                    {
+                        type: 'text',
+                        name: 'fullname',
+                        label: 'Full Name',
+                        rules: ['required']
+                    },
+                    {
+                        type: 'repeater',
+                        name: 'education',
+                        label: 'Education History',
+                        addText: '+ Add Qualification',
+                        minRows: 1,
+                        rules: ['required'], // Fails if empty array
+                        fields: [
+                            {
+                                type: 'text',
+                                name: 'degree',
+                                label: 'Degree / Course',
+                                rules: ['required']
+                            },
+                            {
+                                type: 'select',
+                                name: 'year',
+                                label: 'Year',
+                                options: ['2019', '2020', '2021', '2022', '2023', '2024'],
+                                rules: ['required']
+                            },
+                            {
+                                type: 'text',
+                                name: 'marks',
+                                label: 'Marks / CGPA',
+                                rules: ['required']
+                            }
+                        ]
+                    }
+                ],
+                onSuccess: function(data) {
+                    alert('Success! Check console for formatted Array data.');
+                    console.log('Submitted Data structure:', data);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

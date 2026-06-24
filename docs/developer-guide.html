@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Developer Documentation</title>
+    <style>
+        :root { --primary: #059669; --bg: #f8fafc; --text: #0f172a; --border: #cbd5e1; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: #1e293b; color: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: #cbd5e1; text-decoration: none; border-radius: 4px; }
+        .sidebar a:hover { background: #334155; color: white; }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #0f172a; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #0f172a; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e2e8f0; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #f0fdf4; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3 style="padding-left: 0.5rem;">Developer Docs</h3>
+    <a href="#intro">Architecture Overview</a>
+    <a href="#build">Build System</a>
+    <a href="#fields">Extending Fields</a>
+    <a href="#validation">Extending Validation</a>
+    <a href="#adapters">Writing Adapters</a>
+    <a href="#plugins">Plugin Architecture</a>
+</div>
+
+<div class="content">
+    <h1 id="intro">Developer Documentation</h1>
+    <p>This guide is for developers who want to modify, extend, or contribute to the inner workings of the FormAt.js core codebase.</p>
+
+    <h2>1. Architecture Overview</h2>
+    <p>The library is built on standard ES6 Classes. The core logic is decoupled into several single-responsibility managers.</p>
+    <ul>
+        <li><code>src/core/FormAt.js</code>: The brain. It manages DOM mounting, parsing layouts, state (`mode: 'edit'`), and the Fetch submission logic.</li>
+        <li><code>src/core/FieldRegistry.js</code>: A singleton map. When the schema requests <code>type: 'text'</code>, FormAt asks the registry for the corresponding Class.</li>
+        <li><code>src/core/Validator.js</code>: Asynchronous validation engine. Runs over the entire schema before submission.</li>
+        <li><code>src/fields/BaseField.js</code>: An abstract class. All inputs <strong>must</strong> extend this class. It handles wrapping elements, labels, and error UI.</li>
+    </ul>
+
+    <h2 id="build">2. Build System</h2>
+    <p>The project is built using <strong>Vite</strong> in Library Mode.</p>
+    <pre><code>npm install
+npm run dev    # For local development
+npm run build  # Compiles to /dist</code></pre>
+    <p>When you run <code>build</code>, Vite reads <code>vite.config.js</code>, parses <code>src/index.js</code>, minifies via <code>esbuild</code>, and generates:</p>
+    <ul>
+        <li><code>format.esm.js</code></li>
+        <li><code>format.min.js</code> (UMD)</li>
+        <li><code>format.css</code> (Extracted from imports)</li>
+    </ul>
+
+    <h2 id="fields">3. Extending Fields (Adding new types)</h2>
+    <p>To create a new field (e.g., a Color Picker), extend <code>BaseField</code> and override the <code>createInput()</code> method. You must return an HTML element.</p>
+    
+    <pre><code>import BaseField from '../fields/BaseField.js';
+import { createElement } from '../utils/DOM.js';
+
+export default class ColorField extends BaseField {
+    createInput() {
+        return createElement('input', {
+            type: 'color',
+            name: this.config.name,
+            value: this.value, // value inherits from BaseField
+            className: 'format-input-color',
+            on: {
+                change: this.onChange.bind(this) // critical for state sync
+            }
+        });
+    }
+}</code></pre>
+
+    <p>Then, register it in <code>src/index.js</code>:</p>
+    <pre><code>import ColorField from './fields/ColorField.js';
+FormAt.FieldRegistry.register('color', ColorField);</code></pre>
+
+    <h2 id="validation">4. Extending Validation</h2>
+    <p>You can add global validation rules. A rule function takes the <code>value</code> and the <code>param</code> (e.g., in <code>max:50</code>, <code>50</code> is the param), and must return a boolean or a Promise.</p>
+    
+    <pre><code>// Example: Custom 'slug' validator
+import FormAt from 'format-js';
+
+FormAt.Validator.register('slug', (value) => {
+    if (!value) return true; // Let 'required' handle empty checks
+    const regex = /^[a-z0-9-]+$/;
+    return regex.test(value);
+}, 'Must contain only lowercase letters, numbers, and hyphens.');</code></pre>
+
+    <h2 id="adapters">5. Writing Adapters (Micro-libraries)</h2>
+    <p>We use the Adapter Pattern to prevent tightly coupling large third-party libraries (like TinyMCE or Cropper.js) directly into the core inputs.</p>
+    <p>If you want to add support for a new WYSIWYG editor like <strong>Quill.js</strong>, create a new file in <code>src/adapters/QuillAdapter.js</code>:</p>
+
+    <pre><code>export default class QuillAdapter {
+    constructor(textareaEl, config, onChangeCallback) {
+        this.container = document.createElement('div');
+        textareaEl.parentNode.insertBefore(this.container, textareaEl);
+        textareaEl.style.display = 'none'; // hide original
+        this.onChangeCallback = onChangeCallback;
+    }
+
+    async init() {
+        this.quill = new Quill(this.container, { theme: 'snow' });
+        this.quill.on('text-change', () => {
+            this.onChangeCallback(this.quill.root.innerHTML);
+        });
+    }
+
+    getValue() { return this.quill.root.innerHTML; }
+    setValue(val) { this.quill.clipboard.dangerouslyPasteHTML(val); }
+    destroy() { /* cleanup */ }
+}</code></pre>
+    <p>Register it:</p>
+    <pre><code>EditorRegistry.register('quill', QuillAdapter);</code></pre>
+
+    <h2 id="plugins">6. Plugin Architecture</h2>
+    <p>Plugins can listen to FormAt hooks globally. A plugin is an object with an <code>install</code> method and hook functions.</p>
+    <pre><code>const LoggerPlugin = {
+    install(manager) {
+        console.log("Logger Plugin Installed");
+    },
+    beforeSubmit(formatInstance, formData, dataObj) {
+        console.log("Submitting...", dataObj);
+    }
+};
+
+FormAt.use(LoggerPlugin);</code></pre>
+
+</div>
+</body>
+</html>

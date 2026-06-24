@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt - Autosave Example</title>
+    
+    <link rel="stylesheet" href="../dist/format.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .hint { color: #6b7280; font-size: 0.9em; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Autosave Feature</h2>
+        <p class="hint">Type something and wait 5 seconds. The form will automatically save a draft without clicking Submit!</p>
+        <div id="form-container"></div>
+    </div>
+
+    <!-- Include the UMD script -->
+    <script src="../dist/format.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const form = FormAt.create('#form-container', {
+                
+                // Enable Autosave!
+                autosave: {
+                    enabled: true,
+                    interval: 5000 // Very fast 5s interval for testing (Normally 30000)
+                },
+
+                fields: [
+                    {
+                        type: 'text',
+                        name: 'title',
+                        label: 'Blog Title'
+                    },
+                    {
+                        type: 'textarea',
+                        name: 'content',
+                        label: 'Blog Content',
+                        rows: 5
+                    }
+                ],
+
+                // Hook triggered on every background autosave
+                onAutosave: function(formData, dataObj) {
+                    console.log('Autosave event fired in background!', dataObj);
+                },
+
+                onSuccess: function(data) {
+                    alert('Official submission complete.');
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>

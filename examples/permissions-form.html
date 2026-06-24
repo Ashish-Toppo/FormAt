@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt - IAM Permission Fields Example</title>
+    
+    <link rel="stylesheet" href="../dist/format.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .hint { color: #6b7280; font-size: 0.9em; margin-bottom: 1rem; }
+        .controls { margin-bottom: 2rem; padding: 1rem; background: #e0e7ff; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Permission-Based Form</h2>
+        <p class="hint">This form restricts the "Salary" field based on the user's IAM permissions.</p>
+        
+        <div class="controls">
+            <label><strong>Simulate Current User Permissions:</strong></label>
+            <select id="perm-simulator" onchange="renderForm(this.value)">
+                <option value="none">No Permissions (Basic User)</option>
+                <option value="view_only">Has 'employee.salary.view' (Readonly)</option>
+                <option value="edit">Has 'employee.salary.edit' (Full Access)</option>
+            </select>
+        </div>
+
+        <div id="form-container"></div>
+    </div>
+
+    <!-- Include the UMD script -->
+    <script src="../dist/format.min.js"></script>
+
+    <script>
+        function renderForm(permLevel) {
+            let activePermissions = [];
+            
+            if (permLevel === 'view_only') {
+                activePermissions = ['employee.salary.view'];
+            } else if (permLevel === 'edit') {
+                // Assuming edit implies view
+                activePermissions = ['employee.salary.view', 'employee.salary.edit'];
+            }
+
+            // Important: We must destroy or empty the old form container first. 
+            // Our form.destroy() method is perfect here.
+            if (window.currentForm) {
+                window.currentForm.destroy();
+            }
+
+            window.currentForm = FormAt.create('#form-container', {
+                data: {
+                    name: 'Ashish',
+                    salary: '120000'
+                },
+                permissions: activePermissions, // Pass the array of permissions
+                fields: [
+                    {
+                        type: 'text',
+                        name: 'name',
+                        label: 'Employee Name'
+                    },
+                    {
+                        type: 'number',
+                        name: 'salary',
+                        label: 'Annual Salary',
+                        
+                        // Security configuration:
+                        permission: 'employee.salary.edit',
+                        
+                        // What happens if they lack 'employee.salary.edit'?
+                        // We check if they have a fallback permission 'employee.salary.view'
+                        permissionAction: activePermissions.includes('employee.salary.view') ? 'readonly' : 'hide'
+                    }
+                ],
+                onSuccess: function(data) {
+                    alert('Submitted successfully. Check console.');
+                    console.log('Submitted Data:', data);
+                }
+            });
+        }
+
+        // Initialize with default
+        document.addEventListener('DOMContentLoaded', function() {
+            renderForm('none');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Layouts</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="beginner-guide.html#layouts">&larr; Back to Guide</a>
+    <hr style="border:0; border-top:1px solid var(--border); margin: 1rem 0;">
+    <a href="#global">Global Layouts</a>
+    <a href="#sections">Section Layouts</a>
+    <a href="#grid">Under the Hood (CSS Grid)</a>
+</div>
+
+<div class="content">
+    <h1>Layouts & Sections (Deep Dive)</h1>
+    <p>FormAt leverages modern CSS Grid to provide powerful, responsive form layouts without requiring complex HTML restructuring.</p>
+
+    <h2 id="global">Global Form Layouts</h2>
+    <p>You can define a layout at the root of your form configuration. By default, FormAt uses a 1-column layout (stacking fields vertically). To change this globally, pass a <code>layout</code> object.</p>
+    <pre><code>FormAt.create('#form-container', {
+    layout: { columns: 2 },
+    fields: [
+        { type: 'text', name: 'firstName', label: 'First Name' },
+        { type: 'text', name: 'lastName', label: 'Last Name' },
+        // These will be rendered side-by-side
+    ]
+});</code></pre>
+    <p>You can pass any integer to <code>columns</code> (e.g., 2, 3, 4). On mobile devices (screen width &lt; 768px), FormAt's CSS automatically collapses the grid back into a single column for responsiveness.</p>
+
+    <h2 id="sections">Section-Level Layouts</h2>
+    <p>Often, a global layout is too rigid. You might want the "Personal Info" section to be 2 columns, but the "Address" section to be 3 columns. You can achieve this using the <code>section</code> field type.</p>
+    
+    <pre><code>FormAt.create('#form-container', {
+    fields: [
+        {
+            type: 'section',
+            title: 'Personal Information',
+            layout: { columns: 2 }, // 2 columns for this section
+            fields: [
+                { type: 'text', name: 'firstName', label: 'First Name' },
+                { type: 'text', name: 'lastName', label: 'Last Name' }
+            ]
+        },
+        {
+            type: 'section',
+            title: 'Address Information',
+            layout: { columns: 3 }, // 3 columns for this section
+            fields: [
+                { type: 'text', name: 'city', label: 'City' },
+                { type: 'text', name: 'state', label: 'State' },
+                { type: 'text', name: 'zip', label: 'Zip Code' }
+            ]
+        }
+    ]
+});</code></pre>
+    <div class="alert">
+        Sections not only organize your layout but also generate beautiful, semantic <code>&lt;fieldset&gt;</code> and <code>&lt;legend&gt;</code> tags for accessibility!
+    </div>
+
+    <h2 id="grid">Under the Hood (CSS Grid)</h2>
+    <p>FormAt applies the class <code>format-grid-layout</code> to containers with defined columns. The bundled CSS dynamically injects variables: <code>grid-template-columns: repeat(var(--format-cols, 1), 1fr);</code>.</p>
+    <p>This means you can easily override the gap or behavior in your own stylesheet:</p>
+    <pre><code>.format-grid-layout {
+    gap: 2rem; /* Increase spacing between columns */
+}</code></pre>
+
+</div>
+</body>
+</html>

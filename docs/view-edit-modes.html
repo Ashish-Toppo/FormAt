@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - View & Edit Modes</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="beginner-guide.html#modes">&larr; Back to Guide</a>
+    <hr style="border:0; border-top:1px solid var(--border); margin: 1rem 0;">
+    <a href="#modes">The Three Modes</a>
+    <a href="#edit">Populating Edit Mode</a>
+    <a href="#view">Typography in View Mode</a>
+</div>
+
+<div class="content">
+    <h1>View & Edit Modes (Deep Dive)</h1>
+    <p>FormAt is designed to handle the entire lifecycle of a database record. Instead of building separate UI screens to "Create", "Edit", and "View" a record, you reuse a single FormAt schema and simply flip the <code>mode</code> switch.</p>
+
+    <h2 id="modes">The Three Modes</h2>
+    <p>You can set the mode during initialization via the global configuration:</p>
+    <ul>
+        <li><code>create</code>: The default mode. Generates a blank, interactive form.</li>
+        <li><code>edit</code>: Generates an interactive form, but expects a <code>data</code> object to pre-fill the inputs.</li>
+        <li><code>view</code>: Disables all interactivity and renders the <code>data</code> as a clean, typographic summary page.</li>
+    </ul>
+
+    <h2 id="edit">Populating Edit Mode</h2>
+    <p>To use edit mode, pass your existing database record JSON into the <code>data</code> parameter.</p>
+    <pre><code>FormAt.create('#form', {
+    mode: 'edit',
+    data: {
+        "firstName": "Ashish",
+        "role": "admin",
+        "certifications": [ { "title": "AWS" } ]
+    },
+    fields: [ ... ]
+});</code></pre>
+    <div class="alert">
+        <strong>Intelligent Mapping:</strong> FormAt doesn't just set <code>input.value</code>. It intelligently maps boolean values to Checkboxes, arrays to Repeater instances, and resolves Dependent Dropdown API endpoints to select the correct historical value.
+    </div>
+
+    <h2 id="view">Typography in View Mode</h2>
+    <p>View mode is not simply adding a <code>disabled</code> attribute to inputs. Doing so often creates a poor, grayed-out user experience.</p>
+    <p>Instead, FormAt completely strips away all input boxes, borders, and controls. It replaces them with semantic HTML (like <code>&lt;p&gt;</code> and <code>&lt;div&gt;</code> tags) heavily styled for readability. Furthermore, for <code>select</code> fields where the database stores an ID (e.g., value="123"), FormAt intelligently searches its options array and displays the human-readable <em>Label</em> ("Admin") instead of the raw ID.</p>
+
+</div>
+</body>
+</html>

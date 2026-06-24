@@ -1,0 +1,418 @@
+/* 
+    FormAt Default Theme 
+    Modern, clean, vanilla CSS variables
+*/
+
+:root {
+    --format-primary-color: #4f46e5;
+    --format-primary-hover: #4338ca;
+    --format-danger-color: #ef4444;
+    --format-text-color: #1f2937;
+    --format-text-muted: #6b7280;
+    --format-border-color: #d1d5db;
+    --format-bg-color: #ffffff;
+    --format-input-bg: #f9fafb;
+    --format-border-radius: 6px;
+    --format-spacing: 1.5rem;
+    --format-font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --format-transition: all 0.2s ease-in-out;
+}
+
+.format-container {
+    font-family: var(--format-font-family);
+    color: var(--format-text-color);
+    box-sizing: border-box;
+}
+
+.format-container * {
+    box-sizing: inherit;
+}
+
+.format-form, .format-section-body {
+    display: grid;
+    grid-template-columns: repeat(var(--format-columns, 1), 1fr);
+    gap: var(--format-spacing);
+}
+
+.format-section {
+    border: 1px solid var(--format-border-color);
+    border-radius: var(--format-border-radius);
+    padding: var(--format-spacing);
+    margin-bottom: var(--format-spacing);
+    background: var(--format-bg-color);
+    grid-column: 1 / -1;
+}
+
+.format-section-title {
+    font-weight: 600;
+    font-size: 1.125rem;
+    padding: 0 0.5rem;
+    color: var(--format-text-color);
+}
+
+.format-field-wrapper {
+    display: flex;
+    flex-direction: column;
+}
+
+.format-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--format-text-color);
+}
+
+.format-required-asterisk {
+    color: var(--format-danger-color);
+    margin-left: 0.25rem;
+}
+
+.format-input {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--format-border-color);
+    border-radius: var(--format-border-radius);
+    background-color: var(--format-input-bg);
+    font-size: 0.875rem;
+    transition: var(--format-transition);
+    width: 100%;
+}
+
+.format-input:focus {
+    outline: none;
+    border-color: var(--format-primary-color);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    background-color: var(--format-bg-color);
+}
+
+.format-input-error {
+    border-color: var(--format-danger-color) !important;
+}
+
+.format-error-message {
+    color: var(--format-danger-color);
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    display: none;
+}
+
+/* File Upload Dropzone */
+.format-drop-zone {
+    border: 2px dashed var(--format-border-color);
+    border-radius: var(--format-border-radius);
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    background: var(--format-input-bg);
+    transition: var(--format-transition);
+}
+
+.format-drop-zone p {
+    margin: 0;
+    color: var(--format-text-muted);
+    font-size: 0.875rem;
+}
+
+.format-drop-zone.format-drag-over, .format-drop-zone:hover {
+    border-color: var(--format-primary-color);
+    background-color: rgba(79, 70, 229, 0.05);
+}
+
+.format-file-previews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.format-preview-item {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem;
+    border: 1px solid var(--format-border-color);
+    border-radius: var(--format-border-radius);
+    background: var(--format-bg-color);
+    min-width: 200px;
+}
+
+.format-preview-img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-right: 1rem;
+}
+
+.format-preview-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f4f6;
+    border-radius: 4px;
+    margin-right: 1rem;
+    font-size: 1.5rem;
+}
+
+.format-preview-info {
+    flex-grow: 1;
+}
+
+.format-preview-name {
+    font-size: 0.75rem;
+    font-weight: 500;
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.format-preview-size {
+    font-size: 0.65rem;
+    color: var(--format-text-muted);
+}
+
+.format-preview-remove {
+    background: none;
+    border: none;
+    color: var(--format-text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.format-preview-remove:hover {
+    color: var(--format-danger-color);
+}
+
+/* Image Cropper Preview */
+.format-image-preview-item {
+    flex-direction: column;
+    min-width: unset;
+    width: 100%;
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+}
+
+.format-crop-container {
+    width: 100%;
+    max-height: 400px;
+    background: #e5e7eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.format-preview-img-full {
+    max-width: 100%;
+    max-height: 400px;
+    display: block;
+}
+
+.format-image-preview-item .format-preview-remove {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    z-index: 10;
+}
+
+/* Button */
+.format-btn {
+    padding: 0.625rem 1.25rem;
+    border: none;
+    border-radius: var(--format-border-radius);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--format-transition);
+}
+
+.format-btn-primary {
+    background-color: var(--format-primary-color);
+    color: white;
+}
+
+.format-btn-primary:hover {
+    background-color: var(--format-primary-hover);
+}
+
+.format-loading {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Repeater Fields (Form Arrays)
+   ========================================================================== */
+.format-repeater-container {
+    border: 1px solid var(--format-border-color);
+    border-radius: var(--format-border-radius);
+    padding: 1rem;
+    background: #fafafa;
+}
+
+.format-repeater-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.format-repeater-row {
+    position: relative;
+    padding: 1rem;
+    padding-right: 3rem; /* space for remove button */
+    background: white;
+    border: 1px solid var(--format-border-color);
+    border-radius: var(--format-border-radius);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.format-repeater-row-fields {
+    display: grid;
+    gap: var(--format-gap, 1rem);
+    grid-template-columns: repeat(var(--format-columns, 1), 1fr);
+}
+
+.format-repeater-row-fields .format-field-wrapper {
+    margin-bottom: 0;
+}
+
+.format-repeater-remove {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #ef4444;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.format-repeater-remove:hover {
+    background: #ef4444;
+    color: white;
+}
+
+.format-repeater-add {
+    width: 100%;
+    background: white;
+    border: 1px dashed var(--format-border-color);
+    color: var(--format-text-color);
+}
+
+.format-repeater-add:hover {
+    border-color: var(--format-primary-color);
+    color: var(--format-primary-color);
+    background: #eff6ff;
+}
+
+/* ==========================================================================
+   View Mode
+   ========================================================================== */
+.format-view-value {
+    padding: 0.625rem 0;
+    font-size: 0.875rem;
+    color: var(--format-text-color);
+    font-weight: 500;
+}
+
+.format-editor-view {
+    border: 1px solid var(--format-border-color);
+    border-radius: var(--format-border-radius);
+    padding: 1rem;
+    background: #fafafa;
+}
+
+.format-repeater-view .format-repeater-row {
+    padding-right: 1rem; /* remove space since no remove btn */
+}
+
+/* ==========================================================================
+   Autosave
+   ========================================================================== */
+.format-submit-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.format-autosave-status {
+    font-size: 0.875rem;
+    color: #6b7280;
+    transition: opacity 0.3s;
+}
+
+.format-autosaving {
+    color: #3b82f6;
+    animation: format-pulse 1.5s infinite;
+}
+
+@keyframes format-pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* ==========================================================================
+   Tabs / Groups
+   ========================================================================== */
+.format-tabs-nav {
+    display: flex;
+    border-bottom: 2px solid var(--format-border-color);
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+}
+
+.format-tab-btn {
+    background: none;
+    border: none;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--format-text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: var(--format-transition);
+}
+
+.format-tab-btn:hover {
+    color: var(--format-text-color);
+}
+
+.format-tab-btn.active {
+    color: var(--format-primary-color);
+    border-bottom-color: var(--format-primary-color);
+}
+
+.format-tab-pane {
+    display: none;
+}
+
+.format-tab-pane.active {
+    display: block;
+    animation: format-fade-in 0.3s ease-out;
+}
+
+@keyframes format-fade-in {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}

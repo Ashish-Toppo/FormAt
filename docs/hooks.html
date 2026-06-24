@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Hooks & Callbacks</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="beginner-guide.html#hooks">&larr; Back to Guide</a>
+    <hr style="border:0; border-top:1px solid var(--border); margin: 1rem 0;">
+    <a href="#lifecycle">Lifecycle Diagram</a>
+    <a href="#reference">Hook Reference</a>
+    <a href="#interception">Intercepting Submissions</a>
+</div>
+
+<div class="content">
+    <h1>Hooks & Callbacks (Deep Dive)</h1>
+    <p>Hooks allow you to inject custom JavaScript logic at precise moments during the form's lifecycle. Many of these hooks support Promises (async/await), meaning FormAt will pause execution until your hook completes.</p>
+
+    <h2 id="lifecycle">Lifecycle Overview</h2>
+    <p>A typical form submission flows through these phases:</p>
+    <ol>
+        <li>User clicks Submit</li>
+        <li><code>beforeValidate()</code></li>
+        <li><em>Validation Engine Runs</em></li>
+        <li><code>afterValidate()</code></li>
+        <li><code>beforeSubmit()</code></li>
+        <li><em>Network Request POST</em></li>
+        <li><code>onSuccess()</code> or <code>onError()</code></li>
+    </ol>
+
+    <h2 id="reference">Hook Reference</h2>
+    <table>
+        <tr><th>Hook</th><th>Arguments</th><th>Description</th></tr>
+        <tr><td><code>onInit</code></td><td><code>(formatInstance)</code></td><td>Fired immediately when FormAt is instantiated, before any DOM elements are created.</td></tr>
+        <tr><td><code>beforeRender</code></td><td><code>(formatInstance)</code></td><td>Fired right before inserting the compiled HTML into the DOM container.</td></tr>
+        <tr><td><code>afterRender</code></td><td><code>(formatInstance)</code></td><td>Fired after the form is fully rendered and visible. Great for attaching custom jQuery plugins or third-party listeners.</td></tr>
+        <tr><td><code>onChange</code></td><td><code>(fieldName, value)</code></td><td>Fired on <em>every</em> input keystroke or selection change across the entire form.</td></tr>
+        <tr><td><code>beforeValidate</code></td><td><code>(formatInstance, dataObj)</code></td><td>Fired before the validation engine starts. You can mutate <code>dataObj</code> here to sanitize data before validation.</td></tr>
+        <tr><td><code>afterValidate</code></td><td><code>(formatInstance, resultObj)</code></td><td>Provides the validation <code>resultObj</code> containing isValid flags and an array of errors.</td></tr>
+        <tr><td><code>onSuccess</code></td><td><code>(responseJson)</code></td><td>Fired when the API responds with a 2xx status code.</td></tr>
+        <tr><td><code>onError</code></td><td><code>(errorsArray)</code></td><td>Fired when validation fails, or the API responds with a 4xx/5xx status.</td></tr>
+        <tr><td><code>beforeDestroy</code></td><td><code>(formatInstance)</code></td><td>Fired right before <code>myForm.destroy()</code> tears down the DOM and removes event listeners.</td></tr>
+    </table>
+
+    <h2 id="interception">Intercepting Submissions</h2>
+    <p>The <code>beforeSubmit</code> hook is incredibly powerful. It receives the compiled <code>FormData</code> object and the pure JSON <code>dataObj</code>.</p>
+    <p>If you return <code>false</code> from this function, FormAt immediately halts the submission process. This allows you to perform custom AJAX logic or manual confirmation modals.</p>
+    <pre><code>FormAt.create('#form', {
+    fields: [ ... ],
+    beforeSubmit: async (formData, dataObj) => {
+        // Mutate the payload before it leaves the browser
+        dataObj.timestamp = new Date().toISOString();
+        
+        // Prevent default submission to handle it manually via custom API
+        await myCustomFetchWrapper('/api/save', dataObj);
+        return false; // Tells FormAt: "I handled it, stop processing."
+    }
+});</code></pre>
+
+</div>
+</body>
+</html>

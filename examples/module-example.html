@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - ES Module Example</title>
+    <!-- Include the bundled CSS -->
+    <link rel="stylesheet" href="../dist/format.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>ES Module Usage</h2>
+        <p>This example imports the library using native ES modules.</p>
+        <div id="form-container"></div>
+    </div>
+
+    <!-- Use the ESM bundle -->
+    <script type="module">
+        import FormAt from '../dist/format.esm.js';
+
+        FormAt.create('#form-container', {
+            fields: [
+                {
+                    type: 'text',
+                    name: 'username',
+                    label: 'Username',
+                    rules: ['required']
+                },
+                {
+                    type: 'email',
+                    name: 'email',
+                    label: 'Email Address',
+                    rules: ['required', 'email']
+                }
+            ],
+            onSuccess: (data) => {
+                alert('ES Module Form Submitted!');
+                console.log(data);
+            }
+        });
+    </script>
+</body>
+</html>

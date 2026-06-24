@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Conditional Logic</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="beginner-guide.html#step-3">&larr; Back to Guide</a>
+    <hr style="border:0; border-top:1px solid var(--border); margin: 1rem 0;">
+    <a href="#overview">Overview</a>
+    <a href="#operators">Supported Operators</a>
+    <a href="#data-integrity">Data Integrity & Validation</a>
+</div>
+
+<div class="content">
+    <h1>Conditional Logic (Deep Dive)</h1>
+    <p>FormAt provides a robust reactivity engine for evaluating conditional <code>showWhen</code> dependencies in real-time. This allows you to build highly dynamic forms that adapt to user input.</p>
+
+    <h2 id="overview">Overview</h2>
+    <p>Any field can be provided a <code>showWhen</code> object. FormAt's internal event emitter will automatically listen to changes on the target <code>field</code> and re-evaluate the condition.</p>
+    <pre><code>{
+    type: 'text',
+    name: 'spouseName',
+    label: 'Spouse Name',
+    showWhen: {
+        field: 'maritalStatus', // Target field name
+        equals: 'Married'       // Evaluation operator
+    }
+}</code></pre>
+
+    <h2 id="operators">Supported Operators</h2>
+    <p>The <code>showWhen</code> engine currently supports three main comparison operators.</p>
+    
+    <h3>1. <code>equals</code></h3>
+    <p>Strictly checks if the target field matches the exact string or boolean.</p>
+    <pre><code>showWhen: { field: 'is_employed', equals: true }</code></pre>
+
+    <h3>2. <code>notEquals</code></h3>
+    <p>Shows the field as long as the target field DOES NOT equal the specified value.</p>
+    <pre><code>showWhen: { field: 'role', notEquals: 'Admin' }</code></pre>
+
+    <h3>3. <code>in</code></h3>
+    <p>Accepts an array of acceptable values. Useful when a field should be shown for multiple different answers.</p>
+    <pre><code>showWhen: { 
+    field: 'country', 
+    in: ['USA', 'Canada', 'Mexico'] 
+}</code></pre>
+
+    <h2 id="data-integrity">Data Integrity & Validation</h2>
+    <div class="alert">
+        <strong>Critical Concept:</strong> FormAt inherently protects your data integrity when using conditional logic.
+    </div>
+    <p>What happens if a user selects "Married", types their spouse's name, and then changes their marital status back to "Single"? The Spouse Name field becomes hidden, but what happens to the data?</p>
+    <ul>
+        <li><strong>Validation is Bypassed:</strong> If a field is currently hidden because its <code>showWhen</code> condition failed, FormAt completely ignores all of its validation rules (including <code>required</code>).</li>
+        <li><strong>Data Stripping:</strong> When the form is submitted, FormAt will automatically strip out the data of any field that was hidden by a `showWhen` condition. This ensures that your database doesn't accidentally receive a "Spouse Name" for a user marked as "Single".</li>
+    </ul>
+
+</div>
+</body>
+</html>

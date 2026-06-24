@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt - CRUD Editor</title>
+    
+    <link rel="stylesheet" href="../src/themes/default.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Edit Post (WYSIWYG)</h2>
+        <div id="form-container"></div>
+    </div>
+
+    <!-- TinyMCE Script -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.2/tinymce.min.js"></script>
+
+    <script type="module">
+        import FormAt from '../src/index.js';
+
+        FormAt.create('#form-container', {
+            mode: 'edit',
+            data: {
+                title: 'Introduction to FormAt',
+                status: 'published',
+                content: '<p>This is the <strong>existing</strong> content loaded from the database.</p>'
+            },
+            fields: [
+                {
+                    type: 'text',
+                    name: 'title',
+                    label: 'Post Title',
+                    rules: ['required']
+                },
+                {
+                    type: 'select',
+                    name: 'status',
+                    label: 'Status',
+                    options: [
+                        { value: 'draft', label: 'Draft' },
+                        { value: 'published', label: 'Published' }
+                    ]
+                },
+                {
+                    type: 'editor',
+                    name: 'content',
+                    label: 'Post Content',
+                    driver: 'tinymce',
+                    rules: ['required']
+                }
+            ],
+            onSuccess: (data) => {
+                alert('Post updated! Check console.');
+                console.log(data);
+            }
+        });
+    </script>
+</body>
+</html>

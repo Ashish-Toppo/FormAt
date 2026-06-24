@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt - Dependent Dropdowns Example</title>
+    
+    <link rel="stylesheet" href="../dist/format.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .hint { color: #6b7280; font-size: 0.9em; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Dependent Cascading Selects</h2>
+        <p class="hint">Select a Product Category below. The Products dropdown will automatically fetch from the dummyjson.com API based on your selection!</p>
+        <div id="form-container"></div>
+    </div>
+
+    <!-- Include the UMD script -->
+    <script src="../dist/format.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            
+            // 1. Fetch categories for the first dropdown to populate it
+            let categories = [];
+            try {
+                const res = await fetch('https://dummyjson.com/products/categories');
+                categories = await res.json();
+            } catch (e) {
+                console.error("Failed to load categories");
+            }
+
+            // 2. Initialize FormAt
+            const form = FormAt.create('#form-container', {
+                fields: [
+                    {
+                        type: 'select',
+                        name: 'category',
+                        label: 'Product Category',
+                        placeholder: 'Select Category...',
+                        options: categories,
+                        labelKey: 'name',   // Map { name: "Beauty" } -> label
+                        valueKey: 'slug',   // Map { slug: "beauty" } -> value
+                        rules: ['required']
+                    },
+                    {
+                        type: 'select',
+                        name: 'product',
+                        label: 'Select Product',
+                        placeholder: 'Select Product...',
+                        rules: ['required'],
+                        
+                        // The Magic happens here!
+                        dependsOn: 'category',
+                        endpoint: 'https://dummyjson.com/products/category/{value}',
+                        dataPath: 'products', // The API returns { products: [...] }
+                        labelKey: 'title',    // Map { title: "Essence Mascara" } -> label
+                        valueKey: 'id'        // Map { id: 1 } -> value
+                    }
+                ],
+                onSuccess: function(data) {
+                    alert('Success! Check console for selected data.');
+                    console.log('Submitted:', data);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

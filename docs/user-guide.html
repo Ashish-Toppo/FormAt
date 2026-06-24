@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - User Guide</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="#intro">Introduction</a>
+    <a href="#installation">Installation</a>
+    <a href="#basic-usage">Basic Usage</a>
+    <a href="#fields">Field Types</a>
+    <a href="#layouts">Layouts & Sections</a>
+    <a href="#validation">Validation</a>
+    <a href="#media">File & Image Uploads</a>
+    <a href="#wysiwyg">WYSIWYG Editor</a>
+    <a href="#edit-mode">Edit Mode (CRUD)</a>
+    <a href="#hooks">Hooks & Callbacks</a>
+</div>
+
+<div class="content">
+    <h1 id="intro">FormAt.js User Guide</h1>
+    <p>FormAt is a zero-dependency, framework-agnostic JavaScript form engine engineered for enterprise applications. It bridges the gap between simple HTML forms and massive frontend frameworks, offering you complete native control with features like validation, repeaters, autosave, and view modes.</p>
+    
+    <div class="alert">
+        <strong>Enterprise Grade & Accessible:</strong> FormAt inherently handles complex ARIA roles, focus management, <code>aria-describedby</code> error linking, and screen reader announcements behind the scenes so you don't have to.
+    </div>
+
+    <h2 id="installation">1. Installation</h2>
+    <p>Include the CSS file in your HTML <code>&lt;head&gt;</code>:</p>
+    <pre><code>&lt;link rel="stylesheet" href="path/to/dist/format.css"&gt;</code></pre>
+    
+    <p><strong>Option A: Traditional Global Script</strong></p>
+    <pre><code>&lt;script src="path/to/dist/format.min.js"&gt;&lt;/script&gt;
+&lt;!-- FormAt is now available via window.FormAt --&gt;</code></pre>
+
+    <p><strong>Option B: Modern ES Module</strong></p>
+    <pre><code>import FormAt from './dist/format.esm.js';</code></pre>
+
+    <h2 id="basic-usage">2. Basic Usage</h2>
+    <p>Initialize a form by targeting a DOM container and passing a configuration object.</p>
+    <pre><code>FormAt.create('#form-container', {
+    endpoint: '/api/submit', // Optional: automatically handles Fetch POST
+    method: 'POST',
+    fields: [
+        { type: 'text', name: 'firstName', label: 'First Name', rules: ['required'] }
+    ],
+    onSuccess: (response) => {
+        console.log("Saved successfully!", response);
+    }
+});</code></pre>
+
+    <h2 id="fields">3. Available Field Types</h2>
+    <table>
+        <tr><th>Type</th><th>Description</th></tr>
+        <tr><td><code>text</code></td><td>Standard text input.</td></tr>
+        <tr><td><code>email</code></td><td>Email input.</td></tr>
+        <tr><td><code>password</code></td><td>Password input.</td></tr>
+        <tr><td><code>number</code></td><td>Numeric input.</td></tr>
+        <tr><td><code>textarea</code></td><td>Multiline text area.</td></tr>
+        <tr><td><code>select</code></td><td>Dropdown menu. Supports <code>multiple: true</code> and <code>options: [...]</code>.</td></tr>
+        <tr><td><code>hidden</code></td><td>Hidden field.</td></tr>
+        <tr><td><code>file</code></td><td>Advanced drag-and-drop file uploader.</td></tr>
+        <tr><td><code>image</code></td><td>Image uploader with built-in client-side cropping.</td></tr>
+        <tr><td><code>editor</code></td><td>WYSIWYG Rich text editor.</td></tr>
+    </table>
+
+    <h2 id="layouts">4. Layouts & Sections</h2>
+    <p>FormAt supports dynamic CSS Grid layouts out of the box.</p>
+    <pre><code>{
+    layout: { columns: 2 }, // Two columns globally
+    fields: [
+        {
+            type: 'section',
+            title: 'User Profile',
+            layout: { columns: 3 }, // Overrides global layout for this section
+            fields: [ ... ]
+        }
+    ]
+}</code></pre>
+
+    <h2 id="autosave">4. Background Autosave</h2>
+    <p>Don't lose data on large enterprise forms. FormAt natively handles background autosaving.</p>
+    <pre><code>FormAt.create('#form', {
+    autosave: {
+        enabled: true,
+        interval: 30000, // Saves every 30 seconds
+        endpoint: '/api/save-draft' // Optional: Custom endpoint for drafts
+    },
+    onAutosave: (formData, dataObj) => {
+        console.log('Background draft saved!', dataObj);
+    },
+    fields: [ ... ]
+});</code></pre>
+    <div class="alert">Autosave intelligently checks if the form <code>isDirty()</code>. If nothing has changed since the last 30 seconds, it saves bandwidth and skips the network request! It also displays a beautiful "Saving draft..." UI automatically.</div>
+
+    <h2 id="modes">5. Form Modes (View/Edit)</h2>
+    <p>Forms support three distinct states: <code>create</code> (default), <code>edit</code>, and <code>view</code>.</p>
+    <pre><code>FormAt.create('#form', {
+    mode: 'view', // Render as a beautiful read-only interface
+    data: {
+        username: 'ashish123',
+        role: 'admin'
+    },
+    fields: [ ... ]
+});</code></pre>
+    <div class="alert">In <code>view</code> mode, FormAt replaces all inputs, textareas, and repeaters with clean HTML text elements, and automatically resolves Dropdown labels from their values!</div>
+
+    <h2 id="conditional">6. Conditional Logic (Show/Hide)</h2>
+    <p>You can dynamically show or hide fields based on the values of other fields using the <code>showWhen</code> property.</p>
+    <div class="alert">Fields hidden by conditional logic are automatically excluded from both validation and final form submission.</div>
+    <pre><code>{
+    type: 'text',
+    name: 'room_no',
+    label: 'Room Number',
+    showWhen: {
+        field: 'is_hosteller', // The name of the field to watch
+        equals: 'yes'          // Condition to match
+    }
+}</code></pre>
+
+    <h2 id="dependent">6. Dependent Dropdowns (Cascading Selects)</h2>
+    <p>Select fields can automatically fetch their options from an API when another field changes.</p>
+    <pre><code>{
+    type: 'select',
+    name: 'hostel',
+    dependsOn: 'campus',
+    endpoint: '/api/hostels?campus={value}', // {value} is dynamically replaced
+    dataPath: 'items', // (Optional) e.g., if response is { items: [...] }
+    labelKey: 'name',  // (Optional) Key to display as text (default: 'label')
+    valueKey: 'id'     // (Optional) Key to use as value (default: 'value')
+}</code></pre>
+
+    <h2 id="validation">7. Validation Engine</h2>
+    <p>Pass rules as an array of strings in your field config.</p>
+    <pre><code>{
+    name: 'username',
+    rules: ['required', 'min:5', 'max:20']
+}</code></pre>
+    <p><strong>Supported built-in rules:</strong> <code>required</code>, <code>email</code>, <code>min:X</code>, <code>max:X</code>, <code>minLength:X</code>, <code>maxLength:X</code>, <code>regex:PATTERN</code>, <code>fileSize:XMB</code>, <code>fileType:jpg,png</code>.</p>
+
+    <h3>Async Validation (Real-time Server Checks)</h3>
+    <p>You can perform real-time server-side checks (like verifying if an email is already taken) by passing an object with an <code>async</code> property to the rules array.</p>
+    <p>FormAt automatically debounces the input, shows a "Checking..." UI state, and handles the HTTP request.</p>
+    <pre><code>{
+    type: 'text',
+    name: 'employee_id',
+    rules: [
+        'required',
+        { async: '/api/check-duplicate?id={value}' }
+    ]
+}</code></pre>
+    <div class="alert">Your API endpoint must return a JSON response in this format when invalid: <code>{ "valid": false, "message": "Employee ID already exists" }</code></div>
+
+    <h2 id="media">8. File & Image Uploads</h2>
+    <p>The library supports drag-and-drop, previews, and size validation natively.</p>
+    <pre><code>{
+    type: 'file',
+    name: 'documents',
+    multiple: true,
+    upload: { maxFiles: 3, allowed: ['pdf', 'docx'], maxSize: '5MB' }
+}</code></pre>
+
+    <h3>Image Cropping</h3>
+    <div class="alert">Requires <a href="https://github.com/fengyuanchen/cropperjs" target="_blank">Cropper.js</a> to be included on your page via CDN.</div>
+    <pre><code>{
+    type: 'image',
+    name: 'avatar',
+    crop: { enabled: true, aspectRatio: '1:1', minWidth: 200 }
+}</code></pre>
+
+    <h2 id="wysiwyg">7. WYSIWYG Editor</h2>
+    <div class="alert">Requires the library (TinyMCE, Quill, or CKEditor 5) to be included on your page via CDN.</div>
+    <pre><code>{
+    type: 'editor',
+    name: 'content',
+    driver: 'tinymce' // Options: 'tinymce', 'quill', 'ckeditor'
+}</code></pre>
+
+    <h2 id="edit-mode">8. Edit Mode (CRUD)</h2>
+    <p>Set <code>mode: 'edit'</code> and pass existing data to instantly populate the form for updating records.</p>
+    <pre><code>FormAt.create('#form', {
+    mode: 'edit',
+    data: {
+        firstName: 'John',
+        email: 'john@example.com'
+    },
+    fields: [ ... ]
+});</code></pre>
+
+    <h3>Dirty State Tracking</h3>
+    <p>You can check if a user has modified any fields using the <code>isDirty()</code> method.</p>
+    <pre><code>const form = FormAt.create('#form', { ... });
+
+// Returns false initially
+console.log(form.isDirty()); 
+
+// Returns true if the user edits any input value
+console.log(form.isDirty()); </code></pre>
+
+
+    <h2 id="permissions">8. IAM Permission Fields (Security)</h2>
+    <p>In enterprise apps like ERPs, you often need to restrict certain fields based on the user's role. FormAt handles this natively by evaluating permissions before rendering.</p>
+    <pre><code>FormAt.create('#form', {
+    permissions: ['employee.salary.view'], // Pass the user's active permissions array
+    fields: [
+        {
+            type: 'text',
+            name: 'salary',
+            label: 'Annual Salary',
+            permission: 'employee.salary.edit', // Required permission
+            permissionAction: 'readonly'        // Options: 'hide' (default) or 'readonly'
+        }
+    ]
+});</code></pre>
+    <div class="alert">Fields that are hidden due to lack of permissions are <strong>never</strong> included in the final submission data, ensuring total security.</div>
+
+    <h2 id="computed">9. Computed Fields (Auto-calculation)</h2>
+    <p>You can create fields that automatically derive their value from other fields. As the user types, the computed field updates in real-time and becomes read-only automatically.</p>
+    <pre><code>{
+    type: 'text',
+    name: 'total',
+    label: 'Total Amount',
+    computed: function(data) {
+        const price = Number(data.price) || 0;
+        const qty = Number(data.quantity) || 0;
+        return price * qty;
+    }
+}</code></pre>
+
+    <h2 id="repeater">9. Repeater Fields (Form Arrays)</h2>
+    <p>Use repeater fields to dynamically generate arrays of objects (like a list of employment records). The library handles the Add/Remove UI and nested validation automatically.</p>
+    <pre><code>{
+    type: 'repeater',
+    name: 'work_history',
+    label: 'Employment History',
+    minRows: 1, // Optional: Force at least 1 row
+    addText: '+ Add Job', // Optional button text
+    fields: [
+        { type: 'text', name: 'company', label: 'Company Name', rules: ['required'] },
+        { type: 'text', name: 'role', label: 'Role', rules: ['required'] }
+    ]
+}</code></pre>
+    <div class="alert">The submitted data will automatically parse this into an array of objects: <code>work_history: [ {company: 'Google', role: 'Dev'}, ... ]</code></div>
+
+    <h2 id="hooks">10. Hooks & Callbacks</h2>
+    <p>Control the form lifecycle by tapping into hooks. They run seamlessly for both instance configs and global plugins.</p>
+    <pre><code>FormAt.create('#form', {
+    fields: [ ... ],
+    onInit: async (format) => {
+        console.log('Form is initializing');
+    },
+    beforeRender: async (format) => {
+        // Change config dynamically
+    },
+    afterRender: async (format) => {
+        // Manipulate DOM after render
+    },
+    beforeValidate: async (format, dataObj) => {
+        // Inspect data before validation runs
+    },
+    afterValidate: async (format, validationResult) => {
+        // Inspect validation result object
+    },
+    beforeSubmit: async (formData, dataObj) => {
+        // Return false to prevent API submission
+        return true; 
+    },
+    onSuccess: (response) => {
+        console.log('Server response:', response);
+    },
+    onError: (errors) => {
+        console.log('Errors:', errors);
+    },
+    onChange: (fieldName, value) => {
+        console.log(`Field ${fieldName} changed to ${value}`);
+    },
+    beforeDestroy: async (format) => {
+        console.log('Form is being destroyed');
+    }
+});</code></pre>
+    <div class="alert">Note: You can programmatically destroy a form by calling <code>form.destroy()</code>.</div>
+
+    <h2 id="examples">11. Live Examples</h2>
+    <p>We provide a comprehensive suite of live, fully-functional HTML examples in the <code>examples/</code> directory of the repository:</p>
+    <ul>
+        <li><code>repeater-form.html</code>: Demonstrates dynamic form arrays with nested validation.</li>
+        <li><code>computed-form.html</code>: Shows reactive, auto-calculated totals based on other fields.</li>
+        <li><code>permissions-form.html</code>: Simulates IAM role-based field restrictions.</li>
+        <li><code>view-mode.html</code>: Toggles between interactive inputs and a clean read-only interface.</li>
+        <li><code>autosave-form.html</code>: Demonstrates the background polling engine saving partial drafts.</li>
+    </ul>
+
+</div>
+</body>
+</html>

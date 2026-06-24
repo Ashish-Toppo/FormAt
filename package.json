@@ -1,0 +1,32 @@
+{
+  "name": "format-js",
+  "version": "1.0.0",
+  "description": "Framework-independent Form Builder library for creating CRUD admin panels quickly",
+  "main": "dist/format.js",
+  "module": "dist/format.esm.js",
+  "exports": {
+    ".": {
+      "import": "./dist/format.esm.js",
+      "require": "./dist/format.js"
+    },
+    "./style.css": "./dist/format.css"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest"
+  },
+  "keywords": [
+    "form",
+    "builder",
+    "vanilla",
+    "crud"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "vite": "^5.0.0",
+    "vitest": "^4.1.9"
+  }
+}

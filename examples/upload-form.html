@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt - File & Image Upload</title>
+    
+    <!-- Cropper.js CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="../src/themes/default.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Create Event (Uploads)</h2>
+        <div id="form-container"></div>
+    </div>
+
+    <!-- Cropper.js Script -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    
+    <script type="module">
+        import FormAt from '../src/index.js';
+
+        FormAt.create('#form-container', {
+            layout: { columns: 1 },
+            fields: [
+                {
+                    type: 'text',
+                    name: 'title',
+                    label: 'Event Title',
+                    rules: ['required']
+                },
+                {
+                    type: 'image',
+                    name: 'banner',
+                    label: 'Event Banner (Crop 16:9)',
+                    rules: ['required'],
+                    upload: {
+                        allowed: ['jpg', 'png', 'jpeg'],
+                        maxSize: '5MB'
+                    },
+                    crop: {
+                        enabled: true,
+                        aspectRatio: '16:9',
+                        minWidth: 800,
+                        outputType: 'image/webp'
+                    }
+                },
+                {
+                    type: 'file',
+                    name: 'documents',
+                    label: 'Supporting Documents (PDF)',
+                    multiple: true,
+                    upload: {
+                        maxFiles: 3,
+                        allowed: ['pdf']
+                    }
+                }
+            ],
+            onSuccess: (formDataObj) => {
+                console.log("Success! FormData prepared.");
+                console.log(formDataObj);
+                alert('Form processed successfully. Check console.');
+            }
+        });
+    </script>
+</body>
+</html>

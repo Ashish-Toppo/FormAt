@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt - View Mode Example</title>
+    
+    <link rel="stylesheet" href="../dist/format.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .hint { color: #6b7280; font-size: 0.9em; margin-bottom: 1rem; }
+        .controls { margin-bottom: 2rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Read-only View Mode</h2>
+        <p class="hint">Toggle between Edit and View modes dynamically.</p>
+        
+        <div class="controls">
+            <button onclick="renderForm('edit')">Edit Mode</button>
+            <button onclick="renderForm('view')">View Mode</button>
+        </div>
+
+        <div id="form-container"></div>
+    </div>
+
+    <script src="../dist/format.min.js"></script>
+
+    <script>
+        const mockData = {
+            name: 'Ashish Toppo',
+            email: 'ashish@example.com',
+            role: 'admin',
+            experience: [
+                { company: 'Google', title: 'Senior Engineer' },
+                { company: 'DeepMind', title: 'AI Researcher' }
+            ]
+        };
+
+        function renderForm(mode) {
+            if (window.currentForm) window.currentForm.destroy();
+
+            window.currentForm = FormAt.create('#form-container', {
+                mode: mode, // 'edit' or 'view'
+                data: mockData,
+                fields: [
+                    { type: 'text', name: 'name', label: 'Full Name' },
+                    { type: 'email', name: 'email', label: 'Email Address' },
+                    { 
+                        type: 'select', 
+                        name: 'role', 
+                        label: 'Role',
+                        options: [
+                            { value: 'user', label: 'Standard User' },
+                            { value: 'admin', label: 'System Administrator' }
+                        ]
+                    },
+                    {
+                        type: 'repeater',
+                        name: 'experience',
+                        label: 'Work Experience',
+                        fields: [
+                            { type: 'text', name: 'company', label: 'Company' },
+                            { type: 'text', name: 'title', label: 'Job Title' }
+                        ]
+                    }
+                ]
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderForm('view'); // Start in view mode
+        });
+    </script>
+</body>
+</html>

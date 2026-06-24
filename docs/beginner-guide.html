@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Beginner's Guide</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .sidebar a.active { background: #eff6ff; color: var(--primary); font-weight: bold; border-left-color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+        .read-more { display: inline-block; margin-top: 0.5rem; color: var(--primary); text-decoration: underline; font-weight: bold; font-size: 0.95em; }
+        .read-more:hover { color: #4338ca; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="#intro">Introduction</a>
+    <a href="#step-1">1. Getting Started</a>
+    <a href="#step-2">2. Required Fields (Validation)</a>
+    <a href="#step-3">3. Showing & Hiding Fields</a>
+    <a href="#layouts">4. Layouts (Columns)</a>
+    <a href="#repeater">5. Lists of Items (Repeaters)</a>
+    <a href="#computed">6. Auto-Calculations (Computed)</a>
+    <a href="#dependent">7. Linked Dropdowns</a>
+    <a href="#media">8. Uploading Files & Images</a>
+    <a href="#wysiwyg">9. Rich Text Editors</a>
+    <a href="#autosave">10. Autosaving</a>
+    <a href="#modes">11. View & Edit Modes</a>
+    <a href="#permissions">12. Security (Permissions)</a>
+    <a href="#hooks">13. Running Custom Code (Hooks)</a>
+</div>
+
+<div class="content">
+    <h1 id="intro">The Absolute Beginner's Guide</h1>
+    <p>Welcome! Creating forms from scratch usually requires writing a lot of HTML code, managing user input, and displaying error messages. <strong>FormAt.js</strong> is a tool that does all this heavy lifting for you. You just give it a simple list of the fields you want, and it builds the entire form automatically.</p>
+    
+    <h2 id="step-1">1. Getting Started</h2>
+    <p>First, link the CSS and JavaScript files to your HTML document:</p>
+    <pre><code>&lt;!-- Put this in your &lt;head&gt; --&gt;
+&lt;link rel="stylesheet" href="path/to/dist/format.css"&gt;
+
+&lt;!-- Put this right before &lt;/body&gt; --&gt;
+&lt;script src="path/to/dist/format.min.js"&gt;&lt;/script&gt;</code></pre>
+
+    <p>Next, create an empty container in your HTML where the form will go:</p>
+    <pre><code>&lt;div id="my-first-form"&gt;&lt;/div&gt;</code></pre>
+
+    <p>Finally, tell FormAt to build the form inside that container by passing a list of <code>fields</code>:</p>
+    <pre><code>&lt;script&gt;
+document.addEventListener('DOMContentLoaded', function() {
+    FormAt.create('#my-first-form', {
+        fields: [
+            { type: 'text', name: 'firstName', label: 'First Name' },
+            { type: 'select', name: 'role', label: 'Role', options: ['Student', 'Teacher'] }
+        ]
+    });
+});
+&lt;/script&gt;</code></pre>
+    <a href="getting-started.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="step-2">2. Required Fields (Validation)</h2>
+    <p>You can force a user to answer a question before they submit the form. Just add a <code>rules</code> list to your field. For example, to make a field required and force it to be an email address:</p>
+
+    <pre><code>{ 
+    type: 'email', 
+    name: 'userEmail', 
+    label: 'Email Address',
+    rules: ['required', 'email'] 
+}</code></pre>
+    
+    <p><strong>Advanced Rule:</strong> You can even check with your server if a username is already taken. This is called "Async Validation". You can safely mix basic rules (like 'required') with async rules. FormAt is smart enough to run the basic rules <em>first</em>, and will only ask the server if the basic rules pass!</p>
+    <pre><code>{ 
+    type: 'text', 
+    name: 'username', 
+    label: 'Username',
+    rules: [ 
+        'required', 
+        'min:4', 
+        { async: '/api/check-username?name={value}' } 
+    ] 
+}</code></pre>
+    <a href="validation.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="step-3">3. Showing & Hiding Fields</h2>
+    <p>Sometimes you only want to ask a question if they gave a specific answer to a previous question. Use <code>showWhen</code> to do this. The form will constantly watch the field you specify, and automatically show or hide the question in real-time.</p>
+
+    <pre><code>{ 
+    type: 'select', 
+    name: 'role', 
+    label: 'Choose a Role',
+    options: ['Student', 'Teacher', 'Principal']
+},
+{ 
+    type: 'text', 
+    name: 'subject', 
+    label: 'What subject do you teach?',
+    // This field stays hidden unless 'role' is exactly 'Teacher'
+    showWhen: { field: 'role', equals: 'Teacher' }
+}</code></pre>
+    <p>You are not limited to just <code>equals</code>. You can also use other checks!</p>
+    <ul>
+        <li><code>equals: 'Teacher'</code> (Show only if they picked Teacher)</li>
+        <li><code>notEquals: 'Student'</code> (Show for anyone who is NOT a Student)</li>
+        <li><code>in: ['Teacher', 'Principal']</code> (Show if they picked Teacher OR Principal)</li>
+    </ul>
+    <a href="conditional-logic.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="layouts">4. Layouts (Putting fields side-by-side)</h2>
+    <p>By default, fields stack on top of each other. If you want them side-by-side, you can tell the form to use columns. You can use 2 columns, 3 columns, or however many you need to make your form look great!</p>
+    <pre><code>FormAt.create('#my-first-form', {
+    layout: { columns: 3 }, // Make it a 3-column layout!
+    fields: [ ... ]
+});</code></pre>
+    <a href="layouts.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="repeater">5. Lists of Items (Repeaters)</h2>
+    <p>If you need to collect multiple items—like a list of past jobs—you don't need to manually create fields for "Job 1", "Job 2". You can use a <code>repeater</code> field, which gives the user an "Add Row" button to enter as many as they want!</p>
+    <pre><code>{
+    type: 'repeater',
+    name: 'job_history',
+    label: 'Past Jobs',
+    addText: '+ Add another job',
+    fields: [
+        { type: 'text', name: 'company', label: 'Company Name' },
+        { type: 'text', name: 'years', label: 'Years Worked' }
+    ]
+}</code></pre>
+    <a href="repeaters.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="computed">6. Auto-Calculations (Computed Fields)</h2>
+    <p>If you want a field to automatically calculate a number based on other fields (like Total = Price x Quantity), use the <code>computed</code> property. The field will automatically update as the user types!</p>
+    <pre><code>{ type: 'number', name: 'price', label: 'Price' },
+{ type: 'number', name: 'quantity', label: 'Quantity' },
+{ 
+    type: 'number', 
+    name: 'total', 
+    label: 'Total Cost',
+    computed: function(data) {
+        // Calculate the answer and return it
+        return (data.price || 0) * (data.quantity || 0);
+    }
+}</code></pre>
+    <a href="computed-fields.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="dependent">7. Linked Dropdowns (Cascading Selects)</h2>
+    <p>If you have two dropdowns (like "Country" and "City"), you want the "City" options to change depending on which "Country" was picked. You can tell a dropdown to depend on another one:</p>
+    <pre><code>{ type: 'select', name: 'country', label: 'Country' },
+{ 
+    type: 'select', 
+    name: 'city', 
+    label: 'City',
+    dependsOn: 'country', // Watch the country field!
+    endpoint: '/api/cities?country={value}' // Fetch the cities from the server
+}</code></pre>
+    <a href="dependent-dropdowns.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="media">8. Uploading Files & Images</h2>
+    <p>You can let users upload documents or pictures easily. FormAt gives them a nice drag-and-drop box. You can also add safety rules to make sure they only upload the right type of file, and that the file isn't too large!</p>
+    <pre><code>// For a document file with validation rules
+{ 
+    type: 'file', 
+    name: 'resume', 
+    label: 'Upload Resume', 
+    multiple: false,
+    upload: { 
+        allowed: ['pdf', 'docx'], // Only allow these file types
+        maxSize: '5MB'            // Don't allow files larger than 5 Megabytes
+    }
+},
+
+// For an image (which can even let them crop it before uploading!)
+{ 
+    type: 'image', 
+    name: 'profilePic', 
+    label: 'Profile Picture',
+    crop: { enabled: true, aspectRatio: '1:1' }
+}</code></pre>
+    <a href="media-uploads.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="wysiwyg">9. Rich Text Editors</h2>
+    <p>If you want users to be able to type text and make it <strong>bold</strong> or <em>italic</em>, you can use an 'editor' instead of a normal text area. FormAt will load a tool like TinyMCE or Quill for you.</p>
+    <pre><code>{ 
+    type: 'editor', 
+    name: 'articleBody', 
+    label: 'Write your article here',
+    driver: 'tinymce' 
+}</code></pre>
+    <a href="wysiwyg-editors.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="autosave">10. Autosaving</h2>
+    <p>It's terrible when a user types a lot, and then their browser crashes and they lose everything. FormAt can automatically save their progress in the background every few seconds.</p>
+    <pre><code>FormAt.create('#my-first-form', {
+    autosave: {
+        enabled: true,
+        interval: 30000, // Save every 30 seconds
+        endpoint: '/api/save-draft'
+    },
+    fields: [ ... ]
+});</code></pre>
+    <a href="autosaving.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="modes">11. View & Edit Modes</h2>
+    <p>Sometimes you just want to <em>show</em> data to the user without letting them type or change anything. You can put the form in <code>'view'</code> mode. It removes all the input boxes and just prints the text nicely on the screen.</p>
+    <pre><code>FormAt.create('#my-first-form', {
+    mode: 'view', // 'create', 'edit', or 'view'
+    data: { firstName: 'John' }, // Provide the data to show
+    fields: [ { type: 'text', name: 'firstName', label: 'First Name' } ]
+});</code></pre>
+    <a href="view-edit-modes.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="permissions">12. Security (Permissions)</h2>
+    <p>In business applications, maybe only managers are allowed to see a "Salary" field. You can pass a list of permissions to the form, and it will automatically hide fields the user isn't allowed to see.</p>
+    <pre><code>FormAt.create('#my-first-form', {
+    permissions: ['can_view_dashboard'], // The current user's permissions
+    fields: [ 
+        { 
+            type: 'number', 
+            name: 'salary', 
+            label: 'Salary',
+            permission: 'can_view_salary' // If they don't have this, the field disappears!
+        }
+    ]
+});</code></pre>
+    <a href="permissions.html" class="read-more">Read more detailed explanation...</a>
+
+    <h2 id="hooks">13. Running Custom Code (Hooks)</h2>
+    <p>If you want to run your own custom code at exact moments—like right before the form submits, or exactly when it finishes loading—you can use "hooks".</p>
+    <pre><code>FormAt.create('#my-first-form', {
+    fields: [ ... ],
+    beforeSubmit: function(formData) {
+        // Runs right before sending data to the server
+        console.log("Preparing to save data...");
+        return true; 
+    },
+    onSuccess: function(response) {
+        // Runs after data is successfully saved
+        alert("Saved!");
+    }
+});</code></pre>
+    <a href="hooks.html" class="read-more">Read more detailed explanation...</a>
+
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const sections = document.querySelectorAll('.content h1[id], .content h2[id]');
+    const navLinks = document.querySelectorAll('.sidebar a');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(link => link.classList.remove('active'));
+                const activeLink = document.querySelector(`.sidebar a[href="#${entry.target.id}"]`);
+                if (activeLink) activeLink.classList.add('active');
+            }
+        });
+    }, { rootMargin: '-10% 0px -80% 0px' });
+
+    sections.forEach(section => observer.observe(section));
+});
+</script>
+</body>
+</html>

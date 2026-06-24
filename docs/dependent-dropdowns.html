@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Dependent Dropdowns</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="beginner-guide.html#dependent">&larr; Back to Guide</a>
+    <hr style="border:0; border-top:1px solid var(--border); margin: 1rem 0;">
+    <a href="#configuration">Configuration API</a>
+    <a href="#mapping">Mapping Responses</a>
+    <a href="#loading">Loading States</a>
+</div>
+
+<div class="content">
+    <h1>Dependent Dropdowns (Deep Dive)</h1>
+    <p>Cascading selects (e.g., Make -> Model -> Year) are natively supported via the <code>dependsOn</code> API.</p>
+
+    <h2 id="configuration">Configuration API</h2>
+    <p>When a field specifies a <code>dependsOn</code> property, FormAt attaches an event listener to the target field. Whenever the target changes, the dependent field automatically clears itself, displays a loading state, and hits the specified <code>endpoint</code>.</p>
+    <pre><code>{
+    type: 'select',
+    name: 'car_model',
+    label: 'Model',
+    dependsOn: 'car_make', // The name of the parent field
+    endpoint: '/api/models?make={value}', // '{value}' is replaced by the parent's selection
+}</code></pre>
+
+    <h2 id="mapping">Mapping API Responses</h2>
+    <p>Because APIs return data in various JSON structures, you must tell FormAt how to parse the incoming data to build the <code>&lt;option&gt;</code> tags.</p>
+    <table>
+        <tr><th>Property</th><th>Description</th></tr>
+        <tr><td><code>dataPath</code></td><td>Dot-notation path to the array within the JSON response (e.g., <code>data.results</code>). If the root response IS the array, omit this.</td></tr>
+        <tr><td><code>labelKey</code></td><td>The property inside each object to use as the visible text (defaults to 'label').</td></tr>
+        <tr><td><code>valueKey</code></td><td>The property inside each object to use as the internal value (defaults to 'value').</td></tr>
+    </table>
+    
+    <p><strong>Example API Response:</strong></p>
+    <pre><code>{
+    "status": "success",
+    "data": {
+        "items": [
+            { "uuid": "123", "title": "Mustang" },
+            { "uuid": "456", "title": "F-150" }
+        ]
+    }
+}</code></pre>
+    <p><strong>FormAt Configuration to map this response:</strong></p>
+    <pre><code>{
+    type: 'select',
+    name: 'car_model',
+    dependsOn: 'car_make',
+    endpoint: '/api/models?make={value}',
+    dataPath: 'data.items',
+    labelKey: 'title',
+    valueKey: 'uuid'
+}</code></pre>
+
+    <h2 id="loading">Loading States</h2>
+    <p>During the network request, the `<select>` element is temporarily disabled, and a temporary `<option>` is inserted reading "Loading...". If the network request fails, it fails gracefully by emptying the select.</p>
+
+</div>
+</body>
+</html>

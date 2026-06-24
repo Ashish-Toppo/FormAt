@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Repeaters</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="beginner-guide.html#repeater">&larr; Back to Guide</a>
+    <hr style="border:0; border-top:1px solid var(--border); margin: 1rem 0;">
+    <a href="#configuration">Configuration API</a>
+    <a href="#data-structure">Data Structure</a>
+    <a href="#validation">Nested Validation</a>
+</div>
+
+<div class="content">
+    <h1>Repeater Fields (Deep Dive)</h1>
+    <p>Repeater fields are one of FormAt's most powerful enterprise features, allowing users to dynamically add or remove groups of nested fields to build an array of objects.</p>
+
+    <h2 id="configuration">Configuration API</h2>
+    <p>To declare a repeater, set <code>type: 'repeater'</code> and provide a <code>fields</code> array that acts as a schema for every repeating row.</p>
+    <pre><code>{
+    type: 'repeater',
+    name: 'certifications',
+    label: 'Certifications',
+    addText: 'Add New Certificate', // Customize the Add button
+    minRows: 1, // Enforce at least 1 row to exist
+    maxRows: 5, // Prevent adding more than 5 rows
+    fields: [
+        { type: 'text', name: 'title', label: 'Certificate Name' },
+        { type: 'text', name: 'year', label: 'Year Attained' }
+    ]
+}</code></pre>
+
+    <h2 id="data-structure">Data Structure</h2>
+    <p>When the form submits (or when you call <code>myForm.getData()</code>), the engine automatically iterates through the DOM elements and constructs a clean JSON array of objects. It uses bracket notation internally (e.g., <code>certifications[0].title</code>) but outputs pure JSON.</p>
+    <pre><code>{
+    "certifications": [
+        { "title": "AWS Architect", "year": "2023" },
+        { "title": "Scrum Master", "year": "2021" }
+    ]
+}</code></pre>
+    <div class="alert">
+        When initializing a form in <code>edit</code> mode, if you pass the above JSON to the <code>data</code> parameter, FormAt automatically generates the correct number of DOM rows and populates them instantly!
+    </div>
+
+    <h2 id="validation">Nested Validation</h2>
+    <p>The Validator engine recursively evaluates repeaters. If a user leaves "Certificate Name" blank in the second row, the engine generates an error path like <code>certifications[1].title</code>.</p>
+    <p>Furthermore, ARIA roles are automatically mapped. The screen reader will announce "Certificate Name, row 2, is required".</p>
+
+</div>
+</body>
+</html>

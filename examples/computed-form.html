@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt - Computed Fields Example</title>
+    
+    <link rel="stylesheet" href="../dist/format.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .hint { color: #6b7280; font-size: 0.9em; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Computed Auto-calculated Fields</h2>
+        <p class="hint">Change the price or quantity below. The Total field will instantly recalculate itself.</p>
+        <div id="form-container"></div>
+    </div>
+
+    <!-- Include the UMD script -->
+    <script src="../dist/format.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const form = FormAt.create('#form-container', {
+                data: {
+                    price: 150,
+                    quantity: 2
+                },
+                fields: [
+                    {
+                        type: 'number',
+                        name: 'price',
+                        label: 'Unit Price ($)',
+                        rules: ['required']
+                    },
+                    {
+                        type: 'number',
+                        name: 'quantity',
+                        label: 'Quantity',
+                        rules: ['required']
+                    },
+                    {
+                        type: 'text', // Doesn't have to be number
+                        name: 'total',
+                        label: 'Total Amount',
+                        
+                        // The magic!
+                        computed: function(data) {
+                            const p = Number(data.price) || 0;
+                            const q = Number(data.quantity) || 0;
+                            return '$ ' + (p * q).toFixed(2);
+                        }
+                    }
+                ],
+                onSuccess: function(data) {
+                    alert('Success! Check console for submitted data.');
+                    console.log('Submitted Data:', data);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

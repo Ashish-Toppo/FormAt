@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Traditional Browser Global Example</title>
+    
+    <!-- 1. Include the bundled CSS -->
+    <link rel="stylesheet" href="../dist/format.css">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Traditional Usage (Global Variable)</h2>
+        <p>This example includes the script tag traditionally, exposing `window.FormAt`.</p>
+        <div id="form-container"></div>
+    </div>
+
+    <!-- 2. Include the UMD/IIFE script -->
+    <script src="../dist/format.min.js"></script>
+
+    <!-- 3. Use the globally exposed FormAt -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            FormAt.create('#form-container', {
+                fields: [
+                    {
+                        type: 'text',
+                        name: 'fullname',
+                        label: 'Full Name',
+                        rules: ['required']
+                    },
+                    {
+                        type: 'select',
+                        name: 'role',
+                        label: 'Role',
+                        options: ['Developer', 'Designer', 'Manager']
+                    }
+                ],
+                onSuccess: function(data) {
+                    alert('Browser Global Form Submitted!');
+                    console.log(data);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt - Basic Form Example</title>
+    <link rel="stylesheet" href="../src/themes/default.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        #result { margin-top: 1rem; background: #1f2937; color: #10b981; padding: 1rem; border-radius: 4px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Register User</h2>
+        <div id="form-container"></div>
+        <pre id="result"></pre>
+    </div>
+
+    <script type="module">
+        import FormAt from '../src/index.js';
+
+        const form = FormAt.create('#form-container', {
+            layout: { columns: 2 },
+            fields: [
+                {
+                    type: 'section',
+                    title: 'Account Information',
+                    layout: { columns: 2 },
+                    fields: [
+                        {
+                            type: 'text',
+                            name: 'firstName',
+                            label: 'First Name',
+                            rules: ['required', 'min:2']
+                        },
+                        {
+                            type: 'text',
+                            name: 'lastName',
+                            label: 'Last Name',
+                            rules: ['required']
+                        },
+                        {
+                            type: 'email',
+                            name: 'email',
+                            label: 'Email Address',
+                            width: '100%', // won't work in standard CSS grid directly without classes, but testing
+                            rules: ['required', 'email']
+                        },
+                        {
+                            type: 'password',
+                            name: 'password',
+                            label: 'Password',
+                            rules: ['required', 'min:8']
+                        }
+                    ]
+                },
+                {
+                    type: 'section',
+                    title: 'Preferences',
+                    fields: [
+                        {
+                            type: 'select',
+                            name: 'role',
+                            label: 'User Role',
+                            options: [
+                                { value: 'admin', label: 'Administrator' },
+                                { value: 'editor', label: 'Editor' },
+                                { value: 'subscriber', label: 'Subscriber' }
+                            ],
+                            rules: ['required']
+                        }
+                    ]
+                }
+            ],
+            onSuccess: (data) => {
+                const result = document.getElementById('result');
+                result.style.display = 'block';
+                result.textContent = JSON.stringify(data, null, 2);
+            }
+        });
+    </script>
+</body>
+</html>

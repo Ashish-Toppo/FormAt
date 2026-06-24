@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Beginner's Guide</title>
+    <style>
+        :root {
+            --primary: #10b981;
+            --bg: #f0fdf4;
+            --text: #1f2937;
+            --border: #bbf7d0;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Inter', system-ui, sans-serif;
+            line-height: 1.8;
+            color: var(--text);
+            background: var(--bg);
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 250px;
+            height: 100vh;
+            background: #ffffff;
+            border-right: 3px solid var(--border);
+            padding: 2rem 1rem;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .sidebar a:hover {
+            background: #dcfce7;
+            color: var(--primary);
+        }
+
+        .content {
+            margin-left: 280px;
+            max-width: 800px;
+            padding: 3rem 2rem;
+            font-size: 1.1rem;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #065f46;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        h2 {
+            border-bottom: 4px dashed var(--border);
+            padding-bottom: 0.5rem;
+            margin-top: 3rem;
+            font-size: 2rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: #047857;
+        }
+
+        pre {
+            background: #1f2937;
+            color: #f8f8f2;
+            padding: 1.5rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            border: 2px solid #064e3b;
+            box-shadow: 4px 4px 0px #064e3b;
+        }
+
+        code {
+            background: #e5e7eb;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.9em;
+            color: #b91c1c;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        pre code {
+            background: transparent;
+            padding: 0;
+            color: #a7f3d0;
+            box-shadow: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        th,
+        td {
+            border: 2px solid var(--border);
+            padding: 1rem;
+            text-align: left;
+        }
+
+        th {
+            background: #dcfce7;
+            color: #065f46;
+            font-size: 1.2rem;
+        }
+
+        .alert {
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            background: #ecfdf5;
+            border-left: 8px solid var(--primary);
+            box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+            font-size: 1.1rem;
+        }
+
+        .emoji {
+            font-size: 2rem;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h3 style="text-align: center; font-size: 2rem; margin-top: 0;">🎈 FormAt.js</h3>
+        <a href="#welcome">🌟 Welcome!</a>
+        <a href="#what-is-it">🤔 What is FormAt?</a>
+        <a href="#getting-started">🚀 Getting Started</a>
+        <a href="#our-first-form">🎨 Our First Form</a>
+        <a href="#magic-rules">✨ Magic Rules (Validation)</a>
+        <a href="#hide-and-seek">🙈 Hide and Seek</a>
+        <a href="#you-did-it">🎉 You Did It!</a>
+    </div>
+
+    <div class="content">
+        <h1 id="welcome">🎈 FormAt.js: The Absolute Beginner's Guide 🎈</h1>
+        <p style="text-align: center; font-size: 1.3rem;">Welcome, new developer friend! We are so happy you are here.
+            Let's learn how to build awesome forms together!</p>
+
+        <h2 id="what-is-it">🤔 1. What is FormAt.js?</h2>
+        <p>Imagine you have a piece of paper where you want your friends to write their name and favorite color. In web
+            development, we call that a <strong>Form</strong>!</p>
+        <p>Building forms from scratch can be hard and boring. You have to write lots of code just to show a simple text
+            box. That's where <strong>FormAt.js</strong> comes in!</p>
+        <div class="alert">
+            <span class="emoji">🦸‍♂️</span> <strong>FormAt.js is like a magic helper!</strong> You just tell it "Hey, I
+            need a text box for a Name and a dropdown for a Color," and *POOF!* It builds the whole thing for you,
+            complete with beautiful styles and helpful error messages if someone forgets to fill it out!
+        </div>
+
+        <h2 id="getting-started">🚀 2. Getting Started (Adding the Magic)</h2>
+        <p>Before we can use our magic helper, we need to invite it to our web page. It takes just two simple steps!</p>
+
+        <h3>Step A: Add the Colors (CSS)</h3>
+        <p>First, we tell our web page to load the pretty styles. Put this inside the <code>&lt;head&gt;</code> part of
+            your HTML file:</p>
+        <pre><code>&lt;link rel="stylesheet" href="path/to/dist/format.css"&gt;</code></pre>
+
+        <h3>Step B: Add the Brain (JavaScript)</h3>
+        <p>Next, we bring in the smart robot. Put this right before the end of your <code>&lt;body&gt;</code> tag:</p>
+        <pre><code>&lt;script src="path/to/dist/format.min.js"&gt;&lt;/script&gt;</code></pre>
+
+        <h2 id="our-first-form">🎨 3. Let's Build Our First Form!</h2>
+        <p>Now for the fun part! First, we need a "box" on our web page where the form will live. We do this by creating
+            a simple HTML <code>&lt;div&gt;</code> with an ID so we can find it later.</p>
+
+        <pre><code>&lt;div id="my-cool-form"&gt;&lt;/div&gt;</code></pre>
+
+        <p>Next, we write a tiny bit of JavaScript to tell FormAt what fields we want. It's like writing a shopping
+            list!</p>
+
+        <pre><code>// Wait until the web page is fully loaded
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Tell FormAt to do its magic inside our "my-cool-form" box!
+    FormAt.create('#my-cool-form', {
+        
+        // This is our shopping list of fields!
+        fields: [
+            { 
+                type: 'text', 
+                name: 'firstName', 
+                label: 'What is your first name?' 
+            },
+            { 
+                type: 'select', 
+                name: 'favoriteFruit', 
+                label: 'Pick your favorite fruit',
+                options: ['Apple', 'Banana', 'Mango', 'Strawberry']
+            }
+        ],
+
+        // What should happen when the user clicks Submit?
+        onSuccess: function(response) {
+            alert('Yay! The form was saved!');
+        }
+    });
+
+});</code></pre>
+
+        <div class="alert">
+            <span class="emoji">💡</span> <strong>Tip:</strong> <code>type</code> tells FormAt what kind of input to
+            draw (like 'text', 'number', 'email', or 'select'). <code>label</code> is the friendly text the user sees!
+        </div>
+
+        <h2 id="magic-rules">✨ 4. Magic Rules (Validation)</h2>
+        <p>Sometimes, users forget to fill out important questions! Or maybe they type "Banana" when you asked for an
+            Email address. Oh no! 🙈</p>
+        <p>FormAt has a built-in safety net called <strong>Validation Rules</strong>. Let's add some rules to our
+            fields!</p>
+
+        <pre><code>{
+    type: 'text',
+    name: 'username',
+    label: 'Choose a Username',
+    // Let's add some rules!
+    rules: [
+        'required', // They MUST fill this out!
+        'min:5'     // It MUST be at least 5 letters long!
+    ]
+}</code></pre>
+
+        <p>If the user tries to submit without following the rules, FormAt will automatically stop them and show a
+            helpful red error message! No extra work for you! 😎</p>
+
+
+        <h2 id="hide-and-seek">🙈 5. Hide and Seek (Conditional Fields)</h2>
+        <p>What if we only want to ask a question IF they gave a specific answer to a previous question? FormAt loves
+            playing Hide and Seek!</p>
+        <p>We use the <code>showWhen</code> trick to make fields appear out of thin air!</p>
+
+        <pre><code>{
+    type: 'select',
+    name: 'likesPets',
+    label: 'Do you like pets?',
+    options: ['yes', 'no']
+},
+{
+    type: 'text',
+    name: 'petName',
+    label: 'Aww! What is your pet\\'s name?',
+    // Hide and Seek time!
+    showWhen: {
+        field: 'likesPets', // Watch the "likesPets" field...
+        equals: 'yes'       // ONLY show up if they say "yes"!
+    }
+}</code></pre>
+
+
+        <h2 id="you-did-it">🎉 6. You Did It!</h2>
+        <p>Congratulations! 🥳 You have successfully learned how to build beautiful, smart forms using FormAt.js!</p>
+        <p>You learned how to:</p>
+        <ul>
+            <li>Add FormAt to your web page</li>
+            <li>Create a form with different types of fields</li>
+            <li>Add safety rules (Validation)</li>
+            <li>Play Hide and Seek with fields</li>
+        </ul>
+
+        <div class="alert">
+            <span class="emoji">🌟</span> <strong>You are officially a Form Builder!</strong> When you are ready to
+            learn about even cooler things like "Autosave" or "Repeaters", you can check out the regular User Guide!
+            Happy coding!
+        </div>
+
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt.js - Getting Started Details</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f9fafb; --text: #1f2937; --border: #e5e7eb; }
+        body { font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 0; }
+        .sidebar { position: fixed; width: 250px; height: 100vh; background: white; border-right: 1px solid var(--border); padding: 2rem 1rem; overflow-y: auto; }
+        .sidebar a { display: block; padding: 0.5rem; color: var(--text); text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; }
+        .sidebar a:hover { background: #f3f4f6; color: var(--primary); }
+        .content { margin-left: 280px; max-width: 800px; padding: 3rem 2rem; }
+        h1, h2, h3 { color: #111827; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+        pre { background: #1f2937; color: #f8f8f2; padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+        code { background: #e5e7eb; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+        pre code { background: transparent; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+        th { background: #f3f4f6; }
+        .alert { padding: 1rem; border-radius: 6px; margin: 1rem 0; background: #eff6ff; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>FormAt.js</h3>
+    <a href="beginner-guide.html#step-1">&larr; Back to Guide</a>
+    <hr style="border:0; border-top:1px solid var(--border); margin: 1rem 0;">
+    <a href="#installation">Installation</a>
+    <a href="#configuration">Configuration API</a>
+    <a href="#instances">Form Instances</a>
+</div>
+
+<div class="content">
+    <h1>Getting Started (Deep Dive)</h1>
+    <p>This document provides extreme details on the initialization, module loading, and core API configuration of FormAt.js.</p>
+
+    <h2 id="installation">Installation & Import Methods</h2>
+    
+    <h3>Method 1: Package Manager (NPM / Vite / Webpack)</h3>
+    <p>If you are building an enterprise application, you will likely use a modern bundler.</p>
+    <pre><code>npm install format-js</code></pre>
+    <p>In your JavaScript file:</p>
+    <pre><code>import FormAt from 'format-js';
+import 'format-js/dist/format.css'; // Don't forget the CSS!</code></pre>
+
+    <h3>Method 2: Global Script (CDN or Local)</h3>
+    <p>If you are dropping this into a legacy PHP or HTML stack, include the compiled minified versions directly.</p>
+    <pre><code>&lt;link rel="stylesheet" href="/dist/format.css"&gt;
+&lt;script src="/dist/format.min.js"&gt;&lt;/script&gt;</code></pre>
+    <p>This immediately exposes the <code>window.FormAt</code> object.</p>
+
+    <h2 id="configuration">The Configuration API</h2>
+    <p>To initialize a form, you call <code>FormAt.create(selectorOrElement, configObj)</code>.</p>
+    
+    <p>The configuration object accepts the following top-level properties:</p>
+    <table>
+        <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+        <tr><td><code>fields</code></td><td>Array</td><td>The core schema. Array of field objects defining the inputs.</td></tr>
+        <tr><td><code>endpoint</code></td><td>String</td><td>Where the form should POST upon successful validation. If omitted, FormAt will only trigger <code>onSuccess(formData)</code> and expects you to handle the AJAX call manually.</td></tr>
+        <tr><td><code>method</code></td><td>String</td><td>HTTP method (default: 'POST').</td></tr>
+        <tr><td><code>mode</code></td><td>String</td><td>'create' (default), 'edit', or 'view'.</td></tr>
+        <tr><td><code>data</code></td><td>Object</td><td>Initial data to populate the form (especially required for 'edit' or 'view' modes).</td></tr>
+        <tr><td><code>layout</code></td><td>Object</td><td>Example: <code>{ columns: 3 }</code>. Determines CSS grid structure.</td></tr>
+        <tr><td><code>autosave</code></td><td>Object</td><td>Enables background polling. Example: <code>{ enabled: true, interval: 30000, endpoint: '/api/drafts' }</code></td></tr>
+        <tr><td><code>permissions</code></td><td>Array</td><td>A list of string permissions active for the current user to evaluate against fields.</td></tr>
+    </table>
+
+    <h2 id="instances">Form Instances</h2>
+    <p>When you call <code>FormAt.create()</code>, it returns an instance of the form. You can store this instance to interact with it programmatically.</p>
+    <pre><code>const myForm = FormAt.create('#form-box', { ... });
+
+// Later in your code...
+const currentData = myForm.getData(); // Get all current values as a JSON object
+const dirty = myForm.isDirty();       // Check if the user has modified anything
+myForm.destroy();                     // Completely unbind events and remove DOM elements</code></pre>
+</div>
+</body>
+</html>

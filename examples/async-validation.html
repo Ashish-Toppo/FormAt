@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormAt - Async Validation Example</title>
+    
+    <link rel="stylesheet" href="../dist/format.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 2rem; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .hint { color: #6b7280; font-size: 0.9em; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Async Validation</h2>
+        <p class="hint">Type a username to see the real-time "Checking..." state. <br>Note: Since there is no actual backend running, this will likely fail or show an endpoint error, but it demonstrates the UI perfectly!</p>
+        <div id="form-container"></div>
+    </div>
+
+    <!-- Include the UMD script -->
+    <script src="../dist/format.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Mocking fetch for demonstration purposes
+            const originalFetch = window.fetch;
+            window.fetch = async function(url, options) {
+                if (url.includes('/api/check-username')) {
+                    return new Promise((resolve) => {
+                        setTimeout(() => {
+                            const params = new URLSearchParams(url.split('?')[1]);
+                            const value = params.get('value');
+                            
+                            // Let's pretend "ashish" and "admin" are taken
+                            if (value === 'ashish' || value === 'admin') {
+                                resolve({
+                                    ok: true,
+                                    json: async () => ({ valid: false, message: `Username '${value}' is already taken!` })
+                                });
+                            } else {
+                                resolve({
+                                    ok: true,
+                                    json: async () => ({ valid: true })
+                                });
+                            }
+                        }, 1000); // Simulate network delay
+                    });
+                }
+                return originalFetch(url, options);
+            };
+
+            const form = FormAt.create('#form-container', {
+                fields: [
+                    {
+                        type: 'text',
+                        name: 'username',
+                        label: 'Username',
+                        placeholder: 'Try typing "ashish" or "admin"',
+                        rules: [
+                            'required',
+                            'min:3',
+                            {
+                                // The Async rule!
+                                async: '/api/check-username?value={value}'
+                            }
+                        ]
+                    },
+                    {
+                        type: 'email',
+                        name: 'email',
+                        label: 'Email Address',
+                        rules: ['required', 'email']
+                    }
+                ],
+                onSuccess: function(data) {
+                    alert('Success! Check console for selected data.');
+                    console.log('Submitted:', data);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
